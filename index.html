@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مصحف التسميع الإلكتروني</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #27ae60;
+            --bg-color: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        h1 { font-family: 'Amiri', serif; color: var(--accent-color); font-size: 2.5rem; margin-bottom: 10px; }
+        p { color: #666; margin-bottom: 30px; }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            font-family: inherit;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus { border-color: var(--accent-color); }
+
+        .recorder-section { margin: 40px 0; }
+
+        #recordBtn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        #recordBtn.recording {
+            background-color: #e74c3c;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        #status { margin-top: 15px; font-weight: bold; color: var(--accent-color); }
+        audio { width: 100%; margin-top: 20px; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>المصحف الشريف</h1>
+        <p>اختر القارئ وابدأ التسميع</p>
+
+        <select id="reciterSelect">
+            <option value="">-- اختر الشيخ --</option>
+            <option value="minshawi">محمد صديق المنشاوي</option>
+            <option value="abdulbasit">عبد الباسط عبد الصمد</option>
+            <option value="hossary">محمود خليل الحصري</option>
+            <option value="mueaqly">ماهر المعيقلي</option>
+            <option value="shuraim">سعود الشريم</option>
+            <option value="afasy">مشاري راشد العفاسي</option>
+            <option value="ajmy">أحمد العجمي</option>
+            <option value="ghamdi">سعد الغامدي</option>
+        </select>
+
+        <div class="recorder-section">
+            <button id="recordBtn">🎤</button>
+            <div id="status">جاهز للتسجيل</div>
+        </div>
+
+        <audio id="audioPlayback" controls style="display:none;"></audio>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        const recordBtn = document.getElementById('recordBtn');
+        const statusText = document.getElementById('status');
+        const audioPlayback = document.getElementById('audioPlayback');
+
+        recordBtn.addEventListener('click', async () => {
+            if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const audioUrl = URL.createObjectURL(audioBlob);
+                        audioPlayback.src = audioUrl;
+                        audioPlayback.style.display = 'block';
+                    };
+
+                    mediaRecorder.start();
+                    recordBtn.classList.add('recording');
+                    statusText.innerText = "جاري التسجيل... اضغط للإيقاف";
+                } catch (err) {
+                    alert("عذراً، يجب السماح باستخدام الميكروفون!");
+                }
+            } else {
+                mediaRecorder.stop();
+                recordBtn.classList.remove('recording');
+                statusText.innerText = "تم التسجيل بنجاح";
+            }
+        });
+    </script>
+</body>
+</html>
